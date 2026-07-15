@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four Drives — Behavioral Pattern Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --ink:#20242C;
+    --muted:#6E7480;
+    --line:#DDDAD2;
+    --accent:#106B62;
+    --accent-soft:#E3EEEC;
+    --amber:#B7791F;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Public Sans',system-ui,sans-serif;
+    font-size:16px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:56px 24px 140px}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:14px;
+  }
+  h1{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(38px,7vw,56px);line-height:1.05;letter-spacing:-.01em;
+    margin-bottom:18px;
+  }
+  h1 em{font-style:italic;color:var(--accent)}
+  .lede{color:var(--muted);max-width:56ch;margin-bottom:10px}
+  .fine{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:10px 0;margin:26px 0 44px;
+  }
+  /* ---- items ---- */
+  .item{padding:26px 0;border-bottom:1px solid var(--line)}
+  .item-head{display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+  .item-num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);min-width:44px}
+  .item-text{font-size:17px;font-weight:500}
+  .scale{display:flex;gap:6px}
+  .scale button{
+    flex:1;height:44px;border:1px solid var(--line);border-radius:8px;
+    background:var(--card);cursor:pointer;font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:var(--muted);
+    transition:background .12s,border-color .12s,color .12s;
+  }
+  .scale button:hover{border-color:var(--ink)}
+  .scale button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .scale button[aria-pressed="true"]{
+    background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:500;
+  }
+  .scale-ends{
+    display:flex;justify-content:space-between;margin-top:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+    letter-spacing:.04em;
+  }
+  /* ---- footer bar ---- */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;background:var(--card);
+    border-top:1px solid var(--line);padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .bar-inner{max-width:720px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .count{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted)}
+  .track{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden;max-width:220px}
+  .track div{height:100%;width:0%;background:var(--accent);transition:width .2s}
+  .go{
+    font-family:'Public Sans',sans-serif;font-weight:600;font-size:14px;
+    padding:11px 22px;border-radius:8px;border:1px solid var(--ink);
+    background:var(--ink);color:var(--paper);cursor:pointer;
+  }
+  .go:disabled{opacity:.35;cursor:not-allowed}
+  .go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* ---- report ---- */
+  #report{display:none}
+  .report-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:36px 34px;margin-top:8px;
+  }
+  .report-eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:10px;
+  }
+  .profile-name{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(34px,6vw,48px);line-height:1.05;margin-bottom:6px;
+  }
+  .pattern-code{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--accent);
+    margin-bottom:14px;letter-spacing:.06em;
+  }
+  .profile-desc{color:var(--muted);max-width:52ch;margin-bottom:30px}
+  .factor{margin-bottom:20px}
+  .factor-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+  .factor-name{font-size:13.5px;font-weight:600;letter-spacing:.02em}
+  .factor-gloss{font-size:12px;color:var(--muted);margin-left:8px;font-weight:400}
+  .factor-val{font-family:'IBM Plex Mono',monospace;font-size:13px}
+  .axis{position:relative;height:14px;background:var(--paper);border:1px solid var(--line);border-radius:7px}
+  .axis .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--muted)}
+  .axis .fill{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:5px;min-width:2px}
+  .axis-ticks{
+    display:flex;justify-content:space-between;margin-top:5px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
+  }
+  .runner{
+    margin-top:28px;padding-top:20px;border-top:1px dashed var(--line);
+    font-size:14px;color:var(--muted);
+  }
+  .runner strong{color:var(--ink);font-weight:600}
+  .caveat{
+    margin-top:26px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--muted);line-height:1.6;
+  }
+  .actions{margin-top:22px;display:flex;gap:10px}
+  .ghost{
+    font-family:'Public Sans',sans-serif;font-weight:600;font-size:13.5px;
+    padding:10px 18px;border-radius:8px;border:1px solid var(--line);
+    background:transparent;color:var(--ink);cursor:pointer;
+  }
+  .ghost:hover{border-color:var(--ink)}
+  .ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media(max-width:520px){
+    .scale button{font-size:11px;height:40px}
+    .report-card{padding:26px 20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header id="intro">
+    <p class="eyebrow">Behavioral Pattern Instrument · 20 items</p>
+    <h1>Four <em>Drives</em></h1>
+    <p class="lede">A short self-report battery measuring four workplace drives — Dominance, Extraversion, Patience, and Formality — and matching your factor pattern to the nearest of seventeen reference profiles.</p>
+    <p class="fine">UNOFFICIAL &amp; UNVALIDATED · inspired by four-factor drive models (e.g. Predictive Index®) · not affiliated · midpoint-referenced scoring, not population-normed · for conversation, not selection</p>
+  </header>
+
+  <main id="quiz" aria-label="Questionnaire"></main>
+
+  <section id="report" aria-label="Results">
+    <p class="eyebrow" style="margin-top:8px">Factor Report</p>
+    <div class="report-card">
+      <p class="report-eyebrow">Closest reference profile</p>
+      <p class="profile-name" id="r-name"></p>
+      <p class="pattern-code" id="r-pattern"></p>
+      <p class="profile-desc" id="r-desc"></p>
+      <div id="r-factors"></div>
+      <p class="runner" id="r-runner"></p>
+      <p class="caveat">Method: per-drive item means centered at the scale midpoint, normalized to −1…+1, matched by Euclidean distance to idealized profile vectors. One reverse-keyed item per scale. Treat as a mirror, not a measurement.</p>
+      <div class="actions">
+        <button class="ghost" id="retake">Retake</button>
+        <button class="ghost" id="copy">Copy results</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <span class="count" id="count">0 / 20 answered</span>
+    <div class="track" aria-hidden="true"><div id="trackfill"></div></div>
+    <button class="go" id="score" disabled>See my profile</button>
+  </div>
+</div>
+
+<script>
+const DRIVES = {
+  A:{name:"Dominance", gloss:"drive to exert influence"},
+  B:{name:"Extraversion", gloss:"drive for social interaction"},
+  C:{name:"Patience", gloss:"drive for stability & consistency"},
+  D:{name:"Formality", gloss:"drive to conform to rules & structure"}
+};
+
+// [drive, text, reverseKeyed]
+const BANK = [
+  ["A","I push for my point of view even when others disagree",false],
+  ["B","Talking through ideas with people gives me energy",false],
+  ["C","I prefer a steady, predictable pace over frequent change",false],
+  ["D","I follow established rules and procedures closely",false],
+  ["A","I'd rather set the direction than follow someone else's plan",false],
+  ["B","I'd rather persuade someone in conversation than in writing",false],
+  ["C","Interruptions and shifting priorities frustrate me",false],
+  ["D","I double-check my work for errors before calling it done",false],
+  ["A","I'm comfortable making unpopular decisions",false],
+  ["B","At gatherings, I meet new people easily",false],
+  ["C","I like to finish one thing before starting another",false],
+  ["D","I'm comfortable acting on incomplete information",true],
+  ["A","I prefer to defer to the group's consensus",true],
+  ["B","I need substantial time alone to recharge after social settings",true],
+  ["C","I get restless when work moves slowly",true],
+  ["D","I want clear expectations and defined standards before I start",false],
+  ["A","Competition energizes me more than it stresses me",false],
+  ["B","I think out loud with others rather than working things out privately",false],
+  ["C","I'm at my best when my routine is stable",false],
+  ["D","Details matter to me even when others say they don't",false]
+];
+
+// [name, [A,B,C,D], description]
+const PROFILES = [
+  ["Analyzer",[0.5,-0.7,-0.3,0.9],"Deep, data-driven, thorough; wants to master the details before acting."],
+  ["Controller",[0.7,-0.5,-0.5,0.5],"Fast, exacting, self-directed; drives outcomes while keeping high standards."],
+  ["Specialist",[-0.5,-0.7,0.3,0.9],"Highly precise depth expert; steady, careful, works best within clear standards."],
+  ["Strategist",[0.7,-0.3,-0.7,0.5],"Results-focused big-picture thinker who moves fast and holds high standards."],
+  ["Venturer",[0.8,0,-0.7,-0.7],"Risk-tolerant pioneer; independent, improvisational, bored by routine."],
+  ["Individualist",[0.8,-0.6,-0.3,-0.1],"Heads-down independent problem solver; strong opinions, little need for consensus."],
+  ["Captain",[0.8,0.5,-0.6,-0.4],"Takes charge, rallies people, adapts on the fly toward ambitious goals."],
+  ["Maverick",[0.9,0.6,-0.8,-0.8],"Bold, fast, rule-bending visionary; thrives on change and big swings."],
+  ["Persuader",[0.6,0.8,-0.5,-0.4],"Charismatic driver who wins people over and pushes urgently toward goals."],
+  ["Promoter",[-0.2,0.9,-0.3,-0.6],"Enthusiastic connector; flexible, informal, energized by people and variety."],
+  ["Altruist",[-0.4,0.6,0.3,0.4],"Supportive, conscientious team player; helps others while minding the standards."],
+  ["Collaborator",[-0.6,0.7,0.5,0],"Harmonious, patient team-first contributor; builds consensus and rapport."],
+  ["Guardian",[-0.7,-0.3,0.8,0.6],"Steady, reliable, process-loyal; protects quality and consistency over time."],
+  ["Operator",[-0.6,-0.6,0.8,0.2],"Calm, consistent executor; excels at defined work done the right way, repeatedly."],
+  ["Adapter",[0,0,0,0],"Flexible generalist near the midline on all drives; flexes to what the situation needs."],
+  ["Artisan",[-0.4,-0.7,0.5,0.8],"Careful, skilled, detail-loving craftsperson; patient and precise."],
+  ["Scholar",[0.2,-0.8,0.2,0.8],"Reserved, analytical knowledge-builder; values accuracy and expertise."]
+];
+
+const OPTS = ["SD","D","N","A","SA"];
+const answers = new Array(BANK.length).fill(null);
+
+/* ---- render items ---- */
+const quiz = document.getElementById("quiz");
+BANK.forEach((item, i) => {
+  const el = document.createElement("div");
+  el.className = "item";
+  el.innerHTML =
+    '<div class="item-head"><span class="item-num">' + String(i+1).padStart(2,"0") + '/20</span>' +
+    '<span class="item-text">' + item[1] + '</span></div>' +
+    '<div class="scale" role="group" aria-label="Response scale for item ' + (i+1) + '">' +
+      OPTS.map((o,v) =>
+        '<button type="button" aria-pressed="false" data-q="'+i+'" data-v="'+(v+1)+'" ' +
+        'aria-label="' + ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"][v] + '">' + o + '</button>'
+      ).join("") +
+    '</div>' +
+    '<div class="scale-ends"><span>strongly disagree</span><span>strongly agree</span></div>';
+  quiz.appendChild(el);
+});
+
+quiz.addEventListener("click", e => {
+  const b = e.target.closest("button[data-q]");
+  if (!b) return;
+  const q = +b.dataset.q;
+  answers[q] = +b.dataset.v;
+  quiz.querySelectorAll('button[data-q="'+q+'"]').forEach(x => x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true");
+  updateBar();
+});
+
+function updateBar(){
+  const n = answers.filter(a => a !== null).length;
+  document.getElementById("count").textContent = n + " / " + BANK.length + " answered";
+  document.getElementById("trackfill").style.width = (n/BANK.length*100) + "%";
+  document.getElementById("score").disabled = n < BANK.length;
+}
+
+/* ---- scoring ---- */
+let lastResult = null;
+
+document.getElementById("score").addEventListener("click", () => {
+  const sums = {A:0,B:0,C:0,D:0}, counts = {A:0,B:0,C:0,D:0};
+  BANK.forEach((item, i) => {
+    let v = answers[i];
+    if (item[2]) v = 6 - v;
+    sums[item[0]] += v; counts[item[0]]++;
+  });
+  const score = {};
+  for (const k in sums) score[k] = (sums[k]/counts[k] - 3) / 2;
+
+  const vec = [score.A, score.B, score.C, score.D];
+  const ranked = PROFILES.map(p => {
+    let d = 0;
+    for (let j = 0; j < 4; j++) d += (vec[j]-p[1][j])**2;
+    return {name:p[0], dist:Math.sqrt(d), desc:p[2]};
+  }).sort((a,b) => a.dist-b.dist);
+
+  const pattern = ["A","B","C","D"].map(k => {
+    const v = score[k];
+    return k + (v > 0.15 ? "+" : v < -0.15 ? "\u2212" : "\u00B7");
+  }).join("  ");
+
+  document.getElementById("r-name").textContent = ranked[0].name;
+  document.getElementById("r-pattern").textContent = pattern;
+  document.getElementById("r-desc").textContent = ranked[0].desc;
+  document.getElementById("r-runner").innerHTML =
+    "Runner-up: <strong>" + ranked[1].name + "</strong> — " + ranked[1].desc;
+
+  const fdiv = document.getElementById("r-factors");
+  fdiv.innerHTML = "";
+  ["A","B","C","D"].forEach(k => {
+    const v = score[k];
+    const pct = Math.abs(v) * 50;
+    const pos = v >= 0 ? "left:50%;width:" + pct + "%;" : "left:" + (50-pct) + "%;width:" + pct + "%;";
+    const f = document.createElement("div");
+    f.className = "factor";
+    f.innerHTML =
+      '<div class="factor-head"><span class="factor-name">' + DRIVES[k].name +
+      '<span class="factor-gloss">' + DRIVES[k].gloss + '</span></span>' +
+      '<span class="factor-val">' + (v>=0?"+":"\u2212") + Math.abs(v).toFixed(2) + '</span></div>' +
+      '<div class="axis"><div class="mid"></div><div class="fill" style="' + pos + '"></div></div>' +
+      '<div class="axis-ticks"><span>\u22121.0</span><span>0</span><span>+1.0</span></div>';
+    fdiv.appendChild(f);
+  });
+
+  lastResult = {score, ranked, pattern};
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("bar").style.display = "none";
+  document.getElementById("report").style.display = "block";
+  window.scrollTo({top:0});
+});
+
+document.getElementById("retake").addEventListener("click", () => {
+  answers.fill(null);
+  quiz.querySelectorAll("button[data-q]").forEach(x => x.setAttribute("aria-pressed","false"));
+  document.getElementById("report").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("intro").style.display = "block";
+  document.getElementById("bar").style.display = "flex";
+  updateBar();
+  window.scrollTo({top:0});
+});
+
+document.getElementById("copy").addEventListener("click", async (e) => {
+  if (!lastResult) return;
+  const s = lastResult.score;
+  const text =
+    "Four Drives result\n" +
+    "Profile: " + lastResult.ranked[0].name + " (runner-up: " + lastResult.ranked[1].name + ")\n" +
+    "Pattern: " + lastResult.pattern + "\n" +
+    "Dominance " + s.A.toFixed(2) + " | Extraversion " + s.B.toFixed(2) +
+    " | Patience " + s.C.toFixed(2) + " | Formality " + s.D.toFixed(2);
+  try {
+    await navigator.clipboard.writeText(text);
+    e.target.textContent = "Copied";
+    setTimeout(() => e.target.textContent = "Copy results", 1600);
+  } catch {
+    e.target.textContent = "Copy failed";
+    setTimeout(() => e.target.textContent = "Copy results", 1600);
+  }
+});
+
+updateBar();
+</script>
+</body>
+</html>
